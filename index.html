@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Himalayan Road Drive 3D — Shimla to Narkanda (NH-5)</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f7b5f'/%3E%3Cpath d='M8 46L26 20l10 14 6-8 14 20z' fill='%23f8fafc'/%3E%3Cpath d='M26 20l6 8-6-2-6 2z' fill='%23facc15'/%3E%3C/svg%3E" />
+    <meta name="description" content="Realistic 3D hill driving game on India's NH-5 route: Shimla, Dhalli Tunnel, Kufri, Fagu, Theog, Matiana to Narkanda. Drive HRTC Bus, Hill SUV, Mountain Bike, and Cargo Truck." />
+    <script type="module" crossorigin src="./assets/index-CTv6xwRm.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BCY6bHLD.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <div id="loading-overlay">
+      <div class="spinner"></div>
+      <div style="font-weight:800;letter-spacing:0.08em;font-size:15px;">LOADING NH-5 SHIMLA → NARKANDA</div>
+      <div style="font-size:12px;color:#94a3b8;">Preparing photorealistic PBR terrain, tunnel & HRTC fleet…</div>
+    </div>
+
+    <!-- Launch Menu -->
+    <div id="menu-overlay">
+      <div class="menu-panel">
+        <div class="brand-kicker">NH-5 • Hindustan-Tibet Corridor</div>
+        <h1 class="menu-title">Himalayan Road Drive 3D</h1>
+        <p class="route-line">Shimla → Dhalli Tunnel → Kufri → Fagu → Theog → Matiana → Narkanda</p>
+
+        <div class="section-label">Select Game Mode</div>
+        <div class="mode-row">
+          <button type="button" class="mode-btn active" id="mode-open" data-mode="open">Open World</button>
+          <button type="button" class="mode-btn" id="mode-race" data-mode="race">Race vs Bots</button>
+          <button type="button" class="mode-btn" id="mode-split" data-mode="split">2P Split-Screen</button>
+        </div>
+
+        <div class="section-label">Player 1 Vehicle</div>
+        <div class="veh-grid" id="p1-vehicles"></div>
+
+        <div id="p2-vehicle-picker">
+          <div class="section-label">Player 2 Vehicle (Arrow Keys)</div>
+          <div class="veh-grid" id="p2-vehicles"></div>
+        </div>
+
+        <button type="button" class="start-btn" id="start-drive-btn">START DRIVE • NH-5</button>
+
+        <div class="controls-mini">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Drive</span>
+          <span><kbd>H</kbd> / <kbd>Space</kbd> Horn</span>
+          <span><kbd>C</kbd> Camera</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="split-divider"></div>
+
+    <!-- Active HUD -->
+    <div id="hud-root">
+      <div class="hud-top">
+        <div>
+          <div class="town-card">
+            <div class="town-top">
+              <span id="hud-town-name">SHIMLA</span>
+              <span id="hud-town-elev">2,205 m</span>
+            </div>
+            <div id="hud-km-left">62.0 km to Narkanda</div>
+          </div>
+          <div id="hud-mode-stats"></div>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="hud-btn" id="cam-btn-p1">CAM: CHASE</button>
+          <button type="button" class="hud-btn" id="cam-btn-p2">P2 CAM: CHASE</button>
+          <button type="button" class="hud-btn" id="hud-tod-btn" title="Time of Day (T)">🌅 DUSK</button>
+          <button type="button" class="hud-btn" id="hud-weather-btn" title="Weather (Y)">☀ CLEAR</button>
+          <button type="button" class="hud-btn" id="hud-ind-l" title="Left Indicator (Z)">◀</button>
+          <button type="button" class="hud-btn" id="hud-ind-r" title="Right Indicator (X)">▶</button>
+          <button type="button" class="hud-btn" id="hud-door-btn" title="Open/Close Door or Enter/Exit (E)">E</button>
+          <button type="button" class="hud-btn" id="hud-horn-btn">📯 HORN</button>
+          <button type="button" class="hud-btn" id="hud-mute-btn">🔊</button>
+          <button type="button" class="hud-btn" id="hud-restart-btn">↺</button>
+          <button type="button" class="hud-btn" id="hud-menu-btn">MENU</button>
+        </div>
+      </div>
+
+      <div id="stop-hint"></div>
+      <div id="interact-prompt"></div>
+      <div id="meme-toast">BONK!</div>
+
+      <div class="minimap-wrap">
+        <canvas id="minimap-canvas" width="168" height="168"></canvas>
+      </div>
+
+      <!-- Player 1 Gauge Cluster -->
+      <div class="gauge-cluster" id="p1-cluster">
+        <div class="speed-svg-wrap">
+          <svg class="speed-svg" viewBox="0 0 120 90">
+            <path d="M 15 76 A 50 50 0 1 1 105 76" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="9" stroke-linecap="round" />
+            <path id="p1-speed-arc" d="M 15 76 A 50 50 0 1 1 105 76" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" />
+          </svg>
+          <div class="speed-num">
+            <span class="speed-val" id="p1-speed">000</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+        </div>
+        <div class="gear-dmg-col">
+          <div class="gear-row">
+            <div class="gear-badge" id="p1-gear">N</div>
+            <span class="player-tag">P1</span>
+          </div>
+          <div class="dmg-wrap">
+            <div class="dmg-head"><span>DMG</span><span id="p1-dmg-txt">0%</span></div>
+            <div class="dmg-track"><div class="dmg-fill" id="p1-dmg-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player 2 Gauge Cluster (Split-Screen only) -->
+      <div class="gauge-cluster" id="p2-cluster">
+        <div class="speed-svg-wrap">
+          <svg class="speed-svg" viewBox="0 0 120 90">
+            <path d="M 15 76 A 50 50 0 1 1 105 76" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="9" stroke-linecap="round" />
+            <path id="p2-speed-arc" d="M 15 76 A 50 50 0 1 1 105 76" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" />
+          </svg>
+          <div class="speed-num">
+            <span class="speed-val" id="p2-speed">000</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+        </div>
+        <div class="gear-dmg-col">
+          <div class="gear-row">
+            <div class="gear-badge" id="p2-gear">N</div>
+            <span class="player-tag" style="color:#38bdf8;">P2</span>
+          </div>
+          <div class="dmg-wrap">
+            <div class="dmg-head"><span>DMG</span><span id="p2-dmg-txt">0%</span></div>
+            <div class="dmg-track"><div class="dmg-fill" id="p2-dmg-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- On-Screen Touch / Mouse Controls -->
+      <div id="touch-controls">
+        <div class="wheel-container">
+          <div id="steering-wheel" aria-label="Steering Wheel">
+            <div class="wheel-top-marker"></div>
+            <div class="wheel-spoke spoke-left"></div>
+            <div class="wheel-spoke spoke-right"></div>
+            <div class="wheel-spoke spoke-bottom"></div>
+            <button type="button" id="wheel-horn-hub" aria-label="Horn">
+              <span style="font-size:15px;">📯</span>
+              <span>HORN</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pedals-container">
+          <button type="button" class="pedal-btn pedal-rev" id="pedal-reverse">
+            <div class="pedal-ribs"></div>
+            <div class="pedal-ribs"></div>
+            <span>REV</span>
+          </button>
+          <button type="button" class="pedal-btn pedal-brake" id="pedal-brake">
+            <div class="pedal-ribs"></div>
+            <div class="pedal-ribs"></div>
+            <span>BRAKE</span>
+          </button>
+          <button type="button" class="pedal-btn pedal-gas" id="pedal-gas">
+            <div class="pedal-ribs"></div>
+            <div class="pedal-ribs"></div>
+            <div class="pedal-ribs"></div>
+            <span>GAS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finish Podium Modal -->
+    <div id="finish-modal">
+      <div class="finish-card">
+        <div id="finish-title">NARKANDA REACHED!</div>
+        <div id="finish-sub">Shimla → Narkanda (NH-5)</div>
+        <div id="finish-rows"></div>
+        <div class="finish-actions">
+          <button type="button" id="finish-restart-btn">DRIVE AGAIN</button>
+          <button type="button" id="finish-menu-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
