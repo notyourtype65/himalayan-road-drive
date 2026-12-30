@@ -6,8 +6,8 @@
     <title>Himalayan Road Drive 3D — Shimla to Narkanda (NH-5)</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f7b5f'/%3E%3Cpath d='M8 46L26 20l10 14 6-8 14 20z' fill='%23f8fafc'/%3E%3Cpath d='M26 20l6 8-6-2-6 2z' fill='%23facc15'/%3E%3C/svg%3E" />
     <meta name="description" content="Realistic 3D hill driving game on India's NH-5 route: Shimla, Dhalli Tunnel, Kufri, Fagu, Theog, Matiana to Narkanda. Drive HRTC Bus, Hill SUV, Mountain Bike, and Cargo Truck." />
-    <script type="module" crossorigin src="./assets/index-CTv6xwRm.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BCY6bHLD.css">
+    <script type="module" crossorigin src="./assets/index-DKYaiRXY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cy_riWRu.css">
   </head>
   <body>
     <canvas id="game-canvas"></canvas>
@@ -70,7 +70,8 @@
         <div class="top-actions">
           <button type="button" class="hud-btn" id="cam-btn-p1">CAM: CHASE</button>
           <button type="button" class="hud-btn" id="cam-btn-p2">P2 CAM: CHASE</button>
-          <button type="button" class="hud-btn" id="hud-tod-btn" title="Time of Day (T)">🌅 DUSK</button>
+          <button type="button" class="hud-btn" id="hud-tod-btn" title="Time of Day (T)">✨ GOLDEN</button>
+          <button type="button" class="hud-btn" id="hud-compare-btn" title="Before / After Split Comparison (B)">⚖ B/A</button>
           <button type="button" class="hud-btn" id="hud-weather-btn" title="Weather (Y)">☀ CLEAR</button>
           <button type="button" class="hud-btn" id="hud-ind-l" title="Left Indicator (Z)">◀</button>
           <button type="button" class="hud-btn" id="hud-ind-r" title="Right Indicator (X)">▶</button>
@@ -80,6 +81,14 @@
           <button type="button" class="hud-btn" id="hud-restart-btn">↺</button>
           <button type="button" class="hud-btn" id="hud-menu-btn">MENU</button>
         </div>
+      </div>
+
+      <div id="compare-overlay" aria-hidden="true">
+        <div id="compare-line">
+          <div id="compare-handle">◀ ▶</div>
+        </div>
+        <div class="compare-badge compare-before">BEFORE</div>
+        <div class="compare-badge compare-after">AFTER</div>
       </div>
 
       <div id="stop-hint"></div>
